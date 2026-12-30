@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  background:#020812;
+  color:#00d9ff;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 { letter-spacing:8px; }
+.orb {
+  width:180px;
+  height:180px;
+  border:3px solid #00d9ff;
+  border-radius:50%;
+  margin:65px auto 35px;
+  box-shadow:0 0 35px #00d9ff,inset 0 0 30px #007bff;
+  animation:pulse 2s infinite alternate;
+}
+@keyframes pulse {
+  to { transform:scale(1.1); }
+}
+button {
+  background:#00344a;
+  color:white;
+  border:2px solid #00d9ff;
+  border-radius:30px;
+  padding:18px 30px;
+  font-size:17px;
+}
+#response { color:white; margin:30px auto; }
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<div class="orb"></div>
+<p id="status">SYSTÈME EN ATTENTE</p>
+<button onclick="listen()">🎙 PARLER À JARVIS</button>
+<p id="response">Bonjour Monsieur.</p>
+
+<script>
+function speak(text) {
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "fr-FR";
+  speechSynthesis.speak(voice);
+}
+
+function listen() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    document.getElementById("response").textContent =
+      "Utilisez Chrome pour tester la reconnaissance vocale.";
+    return;
+  }
+
+  const r = new SR();
+  r.lang = "fr-FR";
+
+  document.getElementById("status").textContent = "J'ÉCOUTE...";
+
+  r.onresult = e => {
+    const q = e.results[0][0].transcript;
+    const a = "Bonjour Monsieur. J'ai bien entendu : " + q;
+    document.getElementById("response").textContent = a;
+    document.getElementById("status").textContent = "OPÉRATIONNEL";
+    speak(a);
+  };
+
+  r.onerror = () => {
+    document.getElementById("status").textContent = "ERREUR MICRO";
+  };
+
+  r.onend = () => {
+    document.getElementById("status").textContent = "SYSTÈME EN ATTENTE";
+  };
+
+  r.start();
+}
+</script>
+</body>
+</html>
